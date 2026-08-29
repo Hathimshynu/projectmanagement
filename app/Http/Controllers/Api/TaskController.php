@@ -22,6 +22,7 @@ class TaskController extends Controller
             ->with([
                 'assignee:id,name',
                 'project:id,name',
+                'tags:id,name,color',
             ]);
 
         // Employees only see their assigned tasks.
@@ -51,6 +52,13 @@ class TaskController extends Controller
             if ($request->filled($filter)) {
                 $query->where($filter, $request->input($filter));
             }
+        }
+
+        // Tag filter
+        if ($request->filled('tag_id')) {
+            $query->whereHas('tags', function ($q) use ($request) {
+                $q->where('tags.id', $request->input('tag_id'));
+            });
         }
 
         // Prevent arbitrary sort columns.
@@ -92,6 +100,9 @@ class TaskController extends Controller
                 'project',
                 'assignee',
                 'comments.user',
+                'tags',
+                'timeLogs.user:id,name',
+                'reminders',
             ])
             ->findOrFail($id);
 

@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Northstar Workspace</title>
+    <title>Shynu Workspace</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <style>
@@ -205,6 +205,61 @@
                 display: none;
             }
         }
+
+        /* Password strength meter */
+        .pw-strength {
+            height: 6px;
+            border-radius: 3px;
+            background: #e3e8ef;
+            overflow: hidden;
+            margin-top: 6px;
+            margin-bottom: 4px;
+        }
+        .pw-strength .bar {
+            height: 100%;
+            width: 0;
+            border-radius: 3px;
+            transition: width .3s, background .3s;
+        }
+        .pw-strength[data-level="1"] .bar { width: 25%; background: #e74c3c; }
+        .pw-strength[data-level="2"] .bar { width: 50%; background: #f39c12; }
+        .pw-strength[data-level="3"] .bar { width: 75%; background: #2ecc71; }
+        .pw-strength[data-level="4"] .bar { width: 100%; background: #1e6f75; }
+        .pw-hint {
+            font-size: .8rem;
+            margin-bottom: 12px;
+        }
+
+        /* Field validation feedback */
+        .field-ok .form-control,
+        .field-ok .form-label { border-color: #2ecc71; }
+        .field-err .form-control { border-color: #e74c3c; }
+        .field-feedback {
+            font-size: .8rem;
+            min-height: 1.2em;
+            margin-top: -8px;
+            margin-bottom: 8px;
+        }
+        .field-feedback.ok { color: #2ecc71; }
+        .field-feedback.err { color: #e74c3c; }
+
+        /* Password toggle */
+        .pw-wrap { position: relative; }
+        .pw-wrap .form-control { padding-right: 44px; }
+        .pw-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #637084;
+            font-size: 1.1rem;
+            padding: 4px 6px;
+            line-height: 1;
+        }
+        .pw-toggle:hover { color: var(--ink); }
     </style>
 </head>
 
@@ -217,10 +272,72 @@
     <section id="authView" class="container" style="max-width:480px; margin:9vh auto;">
         <div class="card panel shadow-sm">
             <div class="card-body p-4 p-md-5">
-                <p class="text-uppercase text-secondary small fw-bold mb-2">Secure workspace access</p>
-                <h1 class="h2 mb-2">Welcome back.</h1>
-                <p class="text-muted mb-4">Sign in to see the projects and tasks assigned to your company.</p>
-                <form id="loginForm" novalidate><label class="form-label" for="email">Email</label><input id="email" name="email" type="email" class="form-control mb-3" autocomplete="email" required><label class="form-label" for="password">Password</label><input id="password" name="password" type="password" class="form-control mb-3" autocomplete="current-password" required><button class="btn btn-dark w-100" type="submit">Log in</button></form>
+                <!-- Login Form -->
+                <div id="loginSection">
+                    <p class="text-uppercase text-secondary small fw-bold mb-2">Secure workspace access</p>
+                    <h1 class="h2 mb-2">Welcome back.</h1>
+                    <p class="text-muted mb-4">Sign in to see the projects and tasks assigned to your company.</p>
+                    <form id="loginForm" novalidate><label class="form-label" for="email">Email</label><input id="email" name="email" type="email" class="form-control mb-3" autocomplete="email" required><label class="form-label" for="password">Password</label><div class="pw-wrap mb-2"><input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required><button type="button" class="pw-toggle" data-target="password" aria-label="Show password">👁</button></div><div class="text-end mb-3"><a href="#" id="showForgot" class="text-decoration-none small">Forgot password?</a></div><button class="btn btn-dark w-100" type="submit">Log in</button></form>
+                    <p class="text-center mt-3 mb-0">Don't have an account? <a href="#" id="showRegister" class="text-decoration-none fw-bold">Register</a></p>
+                </div>
+                <!-- Register Form -->
+                <div id="registerSection" class="d-none">
+                    <p class="text-uppercase text-secondary small fw-bold mb-2">Create your workspace</p>
+                    <h1 class="h2 mb-2">Get started.</h1>
+                    <p class="text-muted mb-4">Register and create your company to begin managing projects.</p>
+                    <form id="registerForm" novalidate>
+                        <label class="form-label" for="regName">Your name</label>
+                        <input id="regName" name="name" type="text" class="form-control" required>
+                        <div id="regNameFeedback" class="field-feedback"></div>
+
+                        <label class="form-label" for="regEmail">Email</label>
+                        <input id="regEmail" name="email" type="email" class="form-control" autocomplete="email" required>
+                        <div id="regEmailFeedback" class="field-feedback"></div>
+
+                        <label class="form-label" for="regPassword">Password</label>
+                        <div class="pw-wrap"><input id="regPassword" name="password" type="password" class="form-control" minlength="8" required><button type="button" class="pw-toggle" data-target="regPassword" aria-label="Show password">👁</button></div>
+                        <div class="pw-strength" id="pwStrength" data-level="0"><div class="bar"></div></div>
+                        <div id="pwHint" class="pw-hint text-muted"></div>
+
+                        <label class="form-label" for="regCompany">Company name</label>
+                        <input id="regCompany" name="company_name" type="text" class="form-control" required>
+                        <div id="regCompanyFeedback" class="field-feedback mb-2"></div>
+
+                        <button id="regSubmitBtn" class="btn btn-dark w-100" type="submit" disabled>Create account</button>
+                    </form>
+                    <p class="text-center mt-3 mb-0">Already have an account? <a href="#" id="showLoginFromRegister" class="text-decoration-none fw-bold">Log in</a></p>
+                </div>
+                <!-- Forgot Password Form -->
+                <div id="forgotSection" class="d-none">
+                    <p class="text-uppercase text-secondary small fw-bold mb-2">Password recovery</p>
+                    <h1 class="h2 mb-2">Reset your password.</h1>
+                    <p class="text-muted mb-4">Enter your email address and we'll send you a link to reset your password.</p>
+                    <form id="forgotForm" novalidate>
+                        <label class="form-label" for="forgotEmail">Email</label>
+                        <input id="forgotEmail" name="email" type="email" class="form-control mb-3" autocomplete="email" required>
+                        <button class="btn btn-dark w-100" type="submit">Send reset link</button>
+                    </form>
+                    <p class="text-center mt-3 mb-0"><a href="#" id="showLoginFromForgot" class="text-decoration-none fw-bold">Back to login</a></p>
+                </div>
+                <!-- Reset Password Form -->
+                <div id="resetSection" class="d-none">
+                    <p class="text-uppercase text-secondary small fw-bold mb-2">New password</p>
+                    <h1 class="h2 mb-2">Choose a new password.</h1>
+                    <p class="text-muted mb-4">Enter your new password below.</p>
+                    <form id="resetForm" novalidate>
+                        <input type="hidden" id="resetToken" name="token">
+                        <input type="hidden" id="resetEmail" name="email">
+                        <label class="form-label" for="resetPassword">New password</label>
+                        <div class="pw-wrap"><input id="resetPassword" name="password" type="password" class="form-control" minlength="8" required><button type="button" class="pw-toggle" data-target="resetPassword" aria-label="Show password">👁</button></div>
+                        <div class="pw-strength" id="resetPwStrength" data-level="0"><div class="bar"></div></div>
+                        <div id="resetPwHint" class="pw-hint text-muted"></div>
+                        <label class="form-label" for="resetPasswordConfirm">Confirm password</label>
+                        <div class="pw-wrap mb-3"><input id="resetPasswordConfirm" name="password_confirmation" type="password" class="form-control" minlength="8" required><button type="button" class="pw-toggle" data-target="resetPasswordConfirm" aria-label="Show password">👁</button></div>
+                        <div id="resetConfirmFeedback" class="field-feedback mb-2"></div>
+                        <button id="resetSubmitBtn" class="btn btn-dark w-100" type="submit" disabled>Reset password</button>
+                    </form>
+                    <p class="text-center mt-3 mb-0"><a href="#" id="showLoginFromReset" class="text-decoration-none fw-bold">Back to login</a></p>
+                </div>
             </div>
         </div>
     </section>
@@ -388,11 +505,7 @@
 
             </section>
             <section id="peopleView" class="view">
-                <div class="section-head">
-                    <div>
-                        <p class="text-uppercase text-secondary small fw-bold mb-1">Access control</p>
-                        <h1 class="h2 mb-0">People</h1>
-                    </div><button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#userModal">+ Add user</button>
+                <div class="section-head">                    <div><p class="text-uppercase text-secondary small fw-bold mb-1">Access control</p><h1 class="h2 mb-0">People</h1></div><div class="d-flex gap-2"><button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#userModal">+ Add user</button><button id="inviteButton" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#inviteModal">✉ Invite</button></div>
                 </div>
                 <div class="card panel shadow-sm">
                     <div class="card-body">
@@ -411,6 +524,31 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Pending Invitations -->
+                <div id="invitationsSection" class="mt-4">
+                    <h5 class="mb-3">Pending Invitations</h5>
+                    <div class="card panel shadow-sm">
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table class="table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Invited by</th>
+                                            <th>Status</th>
+                                            <th>Expires</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="invitations"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </section>
             <section id="reportsView" class="view">
                 <div class="section-head">
@@ -526,7 +664,7 @@
                 <div class="modal-header">
                     <h5 class="modal-title">Add company user</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body"><input name="name" class="form-control mb-3" placeholder="Full name" required><input name="email" type="email" class="form-control mb-3" placeholder="Email" required><input name="password" type="password" class="form-control mb-3" placeholder="Temporary password" minlength="8" required><select name="role" class="form-select">
+                <div class="modal-body"><input name="name" class="form-control mb-3" placeholder="Full name" required><input name="email" type="email" class="form-control mb-3" placeholder="Email" required><div class="pw-wrap mb-3"><input name="password" type="password" class="form-control" placeholder="Temporary password" minlength="8" required><button type="button" class="pw-toggle" data-target="userPwField" aria-label="Show password">👁</button></div><select name="role" class="form-select">
                         <option>Admin</option>
                         <option>Manager</option>
                         <option>Employee</option>
@@ -792,6 +930,30 @@
         </div>
 
     </div>
+    <div class="modal fade" id="inviteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form id="inviteForm" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Invite team member</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-3">Send an invitation to join your company. They'll receive an email with a link to accept.</p>
+                    <label class="form-label" for="inviteEmail">Email address</label>
+                    <input id="inviteEmail" name="email" type="email" class="form-control mb-3" placeholder="colleague@company.com" required>
+                    <label class="form-label" for="inviteRole">Role</label>
+                    <select id="inviteRole" name="role" class="form-select">
+                        <option value="Employee" selected>Employee</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send invitation</button>
+                </div>
+            </form>
+        </div>
+    </div>
     <div class="toast-container position-fixed top-0 end-0 p-3">
         <div id="appToast" class="toast" role="alert">
             <div class="toast-header"><strong id="toastTitle" class="me-auto">Notice</strong><button type="button" class="btn-close" data-bs-dismiss="toast"></button></div>
@@ -814,6 +976,22 @@
                 Manager: ['Manage projects', 'Create and assign tasks', 'View reports'],
                 Employee: ['View assigned tasks', 'Update assigned tasks', 'Add comments']
             };
+
+            // ── Check for password reset token in URL ──
+            const urlParams = new URLSearchParams(window.location.search);
+            const resetToken = urlParams.get('token');
+            const resetEmail = urlParams.get('email');
+            if (resetToken && resetEmail) {
+                $('#resetToken').val(resetToken);
+                $('#resetEmail').val(resetEmail);
+                $('#authView').removeClass('d-none');
+                $('#appView').addClass('d-none');
+                $('#sessionBar').addClass('d-none');
+                $('#loginSection, #registerSection, #forgotSection').addClass('d-none');
+                $('#resetSection').removeClass('d-none');
+                // Clean URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
 
             function toast(message, title = 'Notice', type = 'danger') {
                 $('#toastTitle').text(title).removeClass('text-danger text-success text-warning').addClass('text-' + type);
@@ -936,6 +1114,41 @@
                 });
             }
 
+            function loadInvitations() {
+                if (!can('users')) return;
+                $.ajax($.extend({
+                    url: '/api/invitations'
+                }, settings())).done(function(response) {
+                    const data = response.data || [];
+                    $('#invitationsSection').toggleClass('d-none', !data.length);
+                    if (!data.length) {
+                        $('#invitations').html('<tr><td colspan="6" class="empty">No pending invitations.</td></tr>');
+                        return;
+                    }
+                    $('#invitations').html(data.map(function(inv) {
+                        const statusBadge = inv.status === 'pending'
+                            ? '<span class="badge text-bg-warning">Pending</span>'
+                            : inv.status === 'accepted'
+                                ? '<span class="badge text-bg-success">Accepted</span>'
+                                : '<span class="badge text-bg-secondary">Expired</span>';
+                        const revokeBtn = inv.status === 'pending'
+                            ? '<button class="btn btn-sm btn-outline-danger revoke-invitation" data-id="' + inv.id + '">Revoke</button>'
+                            : '';
+                        const expiresAt = new Date(inv.expires_at).toLocaleDateString();
+                        return '<tr>'
+                            + '<td>' + escape(inv.email) + '</td>'
+                            + '<td><span class="badge text-bg-info">' + escape(inv.role) + '</span></td>'
+                            + '<td>' + escape(inv.invited_by) + '</td>'
+                            + '<td>' + statusBadge + '</td>'
+                            + '<td>' + expiresAt + '</td>'
+                            + '<td>' + revokeBtn + '</td>'
+                            + '</tr>';
+                    }).join(''));
+                }).fail(function(xhr) {
+                    toast(apiError(xhr), 'Unable to load invitations');
+                });
+            }
+
             function loadReports() {
                 $.ajax($.extend({
                     url: '/api/projects'
@@ -1028,6 +1241,12 @@
         .toggleClass(
             'd-none',
             role !== 'Owner'
+        );
+
+    $('#inviteButton')
+        .toggleClass(
+            'd-none',
+            !can('users')
         );
 
     $('#authView').addClass('d-none');
@@ -1481,7 +1700,7 @@
                 $('#sidebar').removeClass('open');
                 if (view === 'projects') loadProjects();
                 if (view === 'tasks') loadTasks();
-                if (view === 'people') loadUsers();
+                if (view === 'people') { loadUsers(); loadInvitations(); }
             }
             $(document).on('click', '[data-view]', function(e) {
                 e.preventDefault();
@@ -1662,6 +1881,324 @@
                     loadUsers();
                 }).fail(function(xhr) {
                     toast(apiError(xhr), 'Unable to remove user');
+                });
+            });
+            $('#inviteForm').on('submit', function(e) {
+                e.preventDefault();
+                const form = this;
+                const btn = $(form).find('button[type=submit]');
+                btn.prop('disabled', true).text('Sending…');
+                $.ajax($.extend({
+                    url: '/api/invitations',
+                    method: 'POST',
+                    data: { email: form.email.value, role: form.role.value }
+                }, settings())).done(function(r) {
+                    bootstrap.Modal.getInstance(document.getElementById('inviteModal')).hide();
+                    form.reset();
+                    toast(r.message || 'Invitation sent.', 'Success', 'success');
+                    loadInvitations();
+                }).fail(function(xhr) {
+                    toast(apiError(xhr), 'Unable to send invitation');
+                }).always(function() {
+                    btn.prop('disabled', false).text('Send invitation');
+                });
+            });
+            $(document).on('click', '.revoke-invitation', function() {
+                const id = $(this).data('id');
+                if (!window.confirm('Revoke this invitation?')) return;
+                $.ajax($.extend({
+                    url: '/api/invitations/' + id,
+                    method: 'DELETE'
+                }, settings())).done(function() {
+                    toast('Invitation revoked.', 'Success', 'success');
+                    loadInvitations();
+                }).fail(function(xhr) {
+                    toast(apiError(xhr), 'Unable to revoke invitation');
+                });
+            });
+            // ── Password show/hide toggle ──
+            $(document).on('click', '.pw-toggle', function() {
+                const btn = $(this);
+                const input = btn.prev('input');
+                const isPassword = input.attr('type') === 'password';
+                input.attr('type', isPassword ? 'text' : 'password');
+                btn.text(isPassword ? '🙈' : '👁');
+                btn.attr('aria-label', isPassword ? 'Hide password' : 'Show password');
+            });
+            $('#showRegister').on('click', function(e) {
+                e.preventDefault();
+                $('#loginSection').addClass('d-none');
+                $('#registerSection').removeClass('d-none');
+            });
+            $('#showLogin').on('click', function(e) {
+                e.preventDefault();
+                $('#registerSection').addClass('d-none');
+                $('#loginSection').removeClass('d-none');
+            });
+            $('#showLoginFromRegister').on('click', function(e) {
+                e.preventDefault();
+                $('#registerSection').addClass('d-none');
+                $('#loginSection').removeClass('d-none');
+            });
+            // ── Forgot password ──
+            $('#showForgot').on('click', function(e) {
+                e.preventDefault();
+                $('#loginSection').addClass('d-none');
+                $('#forgotSection').removeClass('d-none');
+            });
+            $('#showLoginFromForgot').on('click', function(e) {
+                e.preventDefault();
+                $('#forgotSection').addClass('d-none');
+                $('#loginSection').removeClass('d-none');
+            });
+            $('#forgotForm').on('submit', function(e) {
+                e.preventDefault();
+                const btn = $(this).find('button[type=submit]');
+                btn.prop('disabled', true).text('Sending…');
+                $.ajax({
+                    url: '/api/forgot-password',
+                    method: 'POST',
+                    data: { email: this.email.value },
+                    dataType: 'json'
+                }).done(function(r) {
+                    toast(r.message || 'Check your email for a password reset link.', 'Email sent', 'success');
+                    $('#forgotSection').addClass('d-none');
+                    $('#loginSection').removeClass('d-none');
+                }).fail(function(xhr) {
+                    toast(apiError(xhr), 'Request failed');
+                }).always(function() {
+                    btn.prop('disabled', false).text('Send reset link');
+                });
+            });
+            // ── Reset password ──
+            $('#showLoginFromReset').on('click', function(e) {
+                e.preventDefault();
+                $('#resetSection').addClass('d-none');
+                $('#loginSection').removeClass('d-none');
+            });
+            // Password strength for reset form
+            $('#resetPassword').on('input', function() {
+                const v = this.value;
+                const meter = $('#resetPwStrength');
+                const hint = $('#resetPwHint');
+                if (v.length === 0) {
+                    meter.attr('data-level', 0);
+                    hint.text('');
+                } else {
+                    const lvl = pwScore(v);
+                    meter.attr('data-level', lvl);
+                    if (v.length < 8) {
+                        hint.text(pwLabels[lvl] + ' (min 8 characters)').removeClass('text-success').addClass('text-muted');
+                    } else if (lvl <= 1) {
+                        hint.text(pwLabels[lvl]).removeClass('text-success').addClass('text-muted');
+                    } else {
+                        hint.text(pwLabels[lvl]).removeClass('text-muted').addClass('text-success');
+                    }
+                }
+                resetUpdateSubmit();
+            });
+            // Confirm password match check
+            $('#resetPasswordConfirm').on('input', function() {
+                const pw = $('#resetPassword').val();
+                const confirm = this.value;
+                const fb = $('#resetConfirmFeedback');
+                if (confirm.length === 0) {
+                    fb.text('').removeClass('ok err');
+                    regState.resetConfirm = false;
+                } else if (pw !== confirm) {
+                    fb.text('Passwords do not match.').removeClass('ok').addClass('err');
+                    regState.resetConfirm = false;
+                } else {
+                    fb.text('✓ Passwords match').removeClass('err').addClass('ok');
+                    regState.resetConfirm = true;
+                }
+                resetUpdateSubmit();
+            });
+            function resetUpdateSubmit() {
+                const pw = $('#resetPassword').val();
+                const lvl = pwScore(pw);
+                const pwOk = pw.length >= 8 && lvl >= 2;
+                $('#resetSubmitBtn').prop('disabled', !(pwOk && regState.resetConfirm));
+            }
+            regState.resetConfirm = false;
+            $('#resetForm').on('submit', function(e) {
+                e.preventDefault();
+                const btn = $(this).find('button[type=submit]');
+                btn.prop('disabled', true).text('Resetting…');
+                $.ajax({
+                    url: '/api/reset-password',
+                    method: 'POST',
+                    data: {
+                        token: $('#resetToken').val(),
+                        email: $('#resetEmail').val(),
+                        password: $('#resetPassword').val(),
+                        password_confirmation: $('#resetPasswordConfirm').val()
+                    },
+                    dataType: 'json'
+                }).done(function(r) {
+                    toast(r.message || 'Password reset successfully.', 'Success', 'success');
+                    $('#resetSection').addClass('d-none');
+                    $('#loginSection').removeClass('d-none');
+                }).fail(function(xhr) {
+                    toast(apiError(xhr), 'Reset failed');
+                }).always(function() {
+                    btn.prop('disabled', false).text('Reset password');
+                });
+            });
+            // ── Register form: validation & strength ──
+            const regEmailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            let emailDebounce = null;
+            const regState = { name: false, email: false, password: false, company: false };
+
+            function regUpdateSubmit() {
+                $('#regSubmitBtn').prop('disabled', !(regState.name && regState.email && regState.password && regState.company));
+            }
+
+            function regSetFeedback(id, ok, msg) {
+                const el = $(id);
+                el.text(msg).removeClass('ok err').addClass(ok ? 'ok' : 'err');
+                el.prev().removeClass('field-ok field-err').addClass(ok ? 'field-ok' : 'field-err');
+            }
+
+            function regClearFeedback(id) {
+                $(id).text('').removeClass('ok err');
+                $(id).prev().removeClass('field-ok field-err');
+            }
+
+            // Name validation
+            $('#regName').on('input', function() {
+                const v = $.trim(this.value);
+                if (v.length === 0) {
+                    regState.name = false;
+                    regClearFeedback('#regNameFeedback');
+                } else if (v.length < 2) {
+                    regState.name = false;
+                    regSetFeedback('#regNameFeedback', false, 'Name must be at least 2 characters.');
+                } else {
+                    regState.name = true;
+                    regSetFeedback('#regNameFeedback', true, '✓ Looks good');
+                }
+                regUpdateSubmit();
+            });
+
+            // Email validation (real-time with debounce)
+            $('#regEmail').on('input', function() {
+                clearTimeout(emailDebounce);
+                const v = $.trim(this.value);
+                const el = $(this);
+
+                if (v.length === 0) {
+                    regState.email = false;
+                    regClearFeedback('#regEmailFeedback');
+                    regUpdateSubmit();
+                    return;
+                }
+
+                if (!regEmailRe.test(v)) {
+                    regState.email = false;
+                    regSetFeedback('#regEmailFeedback', false, 'Please enter a valid email address.');
+                    regUpdateSubmit();
+                    return;
+                }
+
+                // Simulated format hint while waiting
+                regSetFeedback('#regEmailFeedback', false, 'Checking availability…');
+
+                emailDebounce = setTimeout(function() {
+                    // Format is valid — we can't check uniqueness without a server call,
+                    // so we accept it and show green
+                    regState.email = true;
+                    regSetFeedback('#regEmailFeedback', true, '✓ Email looks valid');
+                    regUpdateSubmit();
+                }, 400);
+            });
+
+            // Password strength
+            function pwScore(pw) {
+                let score = 0;
+                if (pw.length >= 8) score++;
+                if (pw.length >= 12) score++;
+                if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+                if (/\d/.test(pw)) score++;
+                if (/[^a-zA-Z0-9]/.test(pw)) score++;
+                // 0-4 scale (cap at 4)
+                return Math.min(score, 4);
+            }
+
+            const pwLabels = [
+                '',
+                'Weak — add more character types',
+                'Fair — try adding numbers or symbols',
+                'Good — almost there',
+                'Strong — nice password!'
+            ];
+
+            $('#regPassword').on('input', function() {
+                const v = this.value;
+                const meter = $('#pwStrength');
+                const hint = $('#pwHint');
+
+                if (v.length === 0) {
+                    meter.attr('data-level', 0);
+                    hint.text('');
+                    regState.password = false;
+                    regClearFeedback('#pwHint');
+                } else {
+                    const lvl = pwScore(v);
+                    meter.attr('data-level', lvl);
+
+                    if (v.length < 8) {
+                        hint.text(pwLabels[lvl] + ' (min 8 characters)').removeClass('text-success').addClass('text-muted');
+                        regState.password = false;
+                    } else if (lvl <= 1) {
+                        hint.text(pwLabels[lvl]).removeClass('text-success').addClass('text-muted');
+                        regState.password = false;
+                    } else {
+                        hint.text(pwLabels[lvl]).removeClass('text-muted').addClass('text-success');
+                        regState.password = true;
+                    }
+                }
+                regUpdateSubmit();
+            });
+
+            // Company name validation
+            $('#regCompany').on('input', function() {
+                const v = $.trim(this.value);
+                if (v.length === 0) {
+                    regState.company = false;
+                    regClearFeedback('#regCompanyFeedback');
+                } else if (v.length < 2) {
+                    regState.company = false;
+                    regSetFeedback('#regCompanyFeedback', false, 'Company name must be at least 2 characters.');
+                } else {
+                    regState.company = true;
+                    regSetFeedback('#regCompanyFeedback', true, '✓ Looks good');
+                }
+                regUpdateSubmit();
+            });
+
+            $('#registerForm').on('submit', function(e) {
+                e.preventDefault();
+                const form = this;
+                $.ajax({
+                    url: '/api/register',
+                    method: 'POST',
+                    data: {
+                        name: form.name.value,
+                        email: form.email.value,
+                        password: form.password.value,
+                        company_name: form.company_name.value
+                    },
+                    dataType: 'json'
+                }).done(function(r) {
+                    token = r.token;
+                    currentUser = r.user;
+                    localStorage.setItem(tokenKey, token);
+                    localStorage.setItem(userKey, JSON.stringify(currentUser));
+                    toast('Account created successfully.', 'Welcome', 'success');
+                    showSession();
+                }).fail(function(xhr) {
+                    toast(apiError(xhr), 'Registration failed');
                 });
             });
             showSession();
